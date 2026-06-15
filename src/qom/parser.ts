@@ -3,7 +3,7 @@ import type { QomParseResult, QomRelation } from './types';
 const RELATION_RE = /^(.+?)\s*--(.+?)-->\s*(.+?)$/;
 
 function stripAt(s: string): string {
-  return s.trim().replace(/^@/, '').trim();
+  return s.trim().replace(/^@+/, '').trim();
 }
 
 function parseRelation(line: string, inferred: boolean): QomRelation | null {
@@ -16,6 +16,17 @@ function parseRelation(line: string, inferred: boolean): QomRelation | null {
   return { source, relation, target, inferred };
 }
 
+// Dispatch priority (order matters):
+//  1. ~~  inferred relation (unambiguous prefix; consumes the line)
+//  2. prefix sigils @@ :: !! ?? // > #  — checked BEFORE the relation test so a
+//     sigil line that happens to contain "-->" (e.g. "?? why A --x--> B") is
+//     classified by its sigil rather than mistaken for a relation.
+//  3. -->  human relation — checked before the single-@ entity test, since a
+//     relation line also starts with @. On parse failure the line falls back
+//     to a note (tolerant).
+//  4. @    entity
+//  5. key: value  property
+//  6. plain note  (tolerant fallback)
 export function parseQom(text: string): QomParseResult {
   const r: QomParseResult = {
     entities: [], types: [], properties: [], relations: [], tasks: [],
@@ -26,22 +37,13 @@ export function parseQom(text: string): QomParseResult {
     const line = raw.trim();
     if (!line) continue;
 
-    // Inferred relation: ~~ @A --rel--> @B
     if (line.startsWith('~~')) {
       const rel = parseRelation(line.slice(2).trim(), true);
       if (rel) { r.relations.push(rel); } else { r.notes.push(line); }
       continue;
     }
 
-    // Human relation (must be checked before @ entity)
-    if (line.includes('-->')) {
-      const rel = parseRelation(line, false);
-      if (rel) { r.relations.push(rel); } else { r.notes.push(line); }
-      continue;
-    }
-
     if (line.startsWith('@@')) { r.types.push(line.slice(2).trim()); continue; }
-    if (line.startsWith('@')) { r.entities.push(line.slice(1).trim()); continue; }
     if (line.startsWith('::')) { r.decisions.push(line.slice(2).trim()); continue; }
     if (line.startsWith('!!')) { r.important.push(line.slice(2).trim()); continue; }
     if (line.startsWith('??')) { r.questions.push(line.slice(2).trim()); continue; }
@@ -67,11 +69,17 @@ export function parseQom(text: string): QomParseResult {
       continue;
     }
 
-    // property: key: value
+    if (line.includes('-->')) {
+      const rel = parseRelation(line, false);
+      if (rel) { r.relations.push(rel); } else { r.notes.push(line); }
+      continue;
+    }
+
+    if (line.startsWith('@')) { r.entities.push(line.slice(1).trim()); continue; }
+
     const prop = line.match(/^([^:]+):\s*(.+)$/);
     if (prop) { r.properties.push({ key: prop[1].trim(), value: prop[2].trim() }); continue; }
 
-    // fallback: plain note
     r.notes.push(line);
   }
 

@@ -66,4 +66,21 @@ describe('parseQom', () => {
     expect(r.relations).toEqual([]);
     expect(r.notes).toContain('@A --uses-->');
   });
+
+  it('classifies sigil lines containing --> by their sigil, not as relations', () => {
+    const q = parseQom('?? why does @A --leads--> @B');
+    expect(q.questions).toEqual(['why does @A --leads--> @B']);
+    expect(q.relations).toEqual([]);
+
+    const imp = parseQom('!! ship @A --uses--> @B');
+    expect(imp.important).toEqual(['ship @A --uses--> @B']);
+    expect(imp.relations).toEqual([]);
+  });
+
+  it('strips all leading @ from relation source/target', () => {
+    const r = parseQom('@A --uses--> @@Unity');
+    expect(r.relations).toEqual([
+      { source: 'A', relation: 'uses', target: 'Unity', inferred: false },
+    ]);
+  });
 });

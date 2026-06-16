@@ -109,7 +109,7 @@ export function useNotes(): UseNotes {
   }, [notes]);
 
   const visibleNotes = useMemo(() => {
-    // eslint-disable-next-line react-hooks/refs -- SearchIndex is kept in sync with `notes`, which is a dependency of this memo, so reading the ref here is intentional and safe.
+    // SearchIndex is kept in sync with `notes`, which is a dependency of this memo, so reading the ref here is intentional and safe.
     const matchIds = indexRef.current.query(query);
     return notes.filter(
       (n) => matchIds.has(n.id) && (!activeTag || n.tags.includes(activeTag)),

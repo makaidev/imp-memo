@@ -49,6 +49,14 @@ export default function App() {
     }
   };
 
+  const handleDelete = () => {
+    if (!n.activeNote) return;
+    if (window.confirm('Delete this note? This cannot be undone.')) {
+      n.removeNote(n.activeNote.id);
+      flash('Note deleted');
+    }
+  };
+
   return (
     <div className="h-full flex flex-col bg-term-bg">
       <Header
@@ -69,9 +77,22 @@ export default function App() {
         <div className={`flex-1 min-w-0 ${n.activeId ? 'block' : 'hidden sm:block'}`}>
           {n.activeNote ? (
             <div className="h-full flex flex-col">
-              <div className="sm:hidden px-3 py-1 border-b border-term-border">
-                <button className="text-term-accent text-sm" onClick={() => n.setActiveId(null)}>
+              <div className="flex items-center justify-between px-3 py-1 border-b border-term-border">
+                <button
+                  className="sm:hidden text-term-accent text-sm"
+                  onClick={() => n.setActiveId(null)}
+                >
                   ‹ Notes
+                </button>
+                <span className="hidden sm:block text-term-muted text-xs truncate">
+                  {n.activeNote.title || 'Untitled'}
+                </span>
+                <button
+                  className="text-term-error text-sm hover:text-term-sel"
+                  onClick={handleDelete}
+                  aria-label="Delete note"
+                >
+                  Delete
                 </button>
               </div>
               <div className="flex-1 min-h-0">

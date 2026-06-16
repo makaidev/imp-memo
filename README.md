@@ -1,73 +1,55 @@
-# React + TypeScript + Vite
+# IMP-MEMO
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Offline, single-purpose note app for **QOM (Quick Ontology Memo)**. Write
+line-based notes and export structured ontology data. No backend, no accounts,
+works fully offline. Installable as a PWA on PC and phone.
 
-Currently, two official plugins are available:
+## QOM syntax
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Symbol | Meaning |
+|--------|---------|
+| `@Name` | Entity |
+| `@@Type` | Type |
+| `key: value` | Property |
+| `@A --rel--> @B` | Relation |
+| `~~ @A --rel--> @B` | AI-inferred relation |
+| `// text` | Note |
+| `!! text` | Important |
+| `?? text` | Question |
+| `:: text` | Decision |
+| `> text` / `> > text` | Task / done |
+| `#tag` | Tag |
 
-## React Compiler
+## Develop
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run test     # run unit tests
+npm run build    # production build into dist/
+npm run preview  # serve the built app
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Run locally / on your phone
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. `npm run build` then `npm run preview`.
+2. Open the shown URL in a browser. In Chrome/Edge use "Install app" (or, on a
+   phone on the same network, open the preview URL and "Add to Home Screen").
+   The app then works offline.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Deploy online (optional, later)
+
+The `dist/` folder is fully static — drag it onto any static host
+(Vercel / Netlify / GitHub Pages). No server or config needed.
+
+## Publish to app stores (polishing phase)
+
+The build is webview-compatible, so it can be wrapped without rewrite:
+- **Google Play:** PWABuilder / TWA.
+- **Apple App Store:** wrap the same build with Capacitor (`@capacitor/core`,
+  `@capacitor/ios`, `@capacitor/android`).
+
+## Data & files
+
+Notes are stored locally in your browser (IndexedDB). The `.qom` file format is
+just the note's raw text; export/import round-trips it.

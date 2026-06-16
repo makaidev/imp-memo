@@ -10,22 +10,25 @@ import { Toast } from './components/Toast';
 import { toQOM, toJSON, toMarkdown, toCSV } from './export/transforms';
 import { download } from './util/download';
 import { importQom } from './import/importQom';
+import { safeFilename } from './util/filename';
 
 export default function App() {
   const n = useNotes();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: 'info' | 'error' } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const flash = (msg: string, type: 'info' | 'error' = 'info') => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ msg, type });
-    setTimeout(() => setToast(null), 2000);
+    toastTimer.current = setTimeout(() => setToast(null), 2000);
   };
 
   const handleExport = (fmt: ExportFormat) => {
     if (!n.activeNote) return;
     const note = n.activeNote;
-    const safe = (note.title || 'note').replace(/[^\w.-]+/g, '_').slice(0, 40);
+    const safe = safeFilename(note.title);
     if (fmt === 'qom') download(`${safe}.qom`, toQOM(note), 'text/plain');
     else if (fmt === 'json') download(`${safe}.json`, toJSON(note), 'application/json');
     else if (fmt === 'md') download(`${safe}.md`, toMarkdown(note), 'text/markdown');

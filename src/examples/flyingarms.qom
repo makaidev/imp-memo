@@ -1,0 +1,16 @@
+@FlyingArms
+@@Game
+
+// AR 좀비 생존 FPS
+
+genre: Mobile FPS
+
+#zombie
+#survival
+
+?? 리텐션 감소 원인
+!! BM 검토 필요
+> 경쟁작 조사
+
+@FlyingArms --uses--> @Unity
+:: Unity 사용 확정

@@ -37,6 +37,25 @@ npm run preview  # serve the built app
    phone on the same network, open the preview URL and "Add to Home Screen").
    The app then works offline.
 
+## Use on iPhone (installable, offline)
+
+A pure PWA can be installed to the iPhone home screen, but iOS only registers
+the offline service worker over **HTTPS** (or `localhost`). So the reliable path is:
+
+1. Deploy the built app to any free HTTPS host (Vercel / Netlify / GitHub Pages).
+   `npm run build` produces a static `dist/` — upload that.
+2. On the iPhone, open the deployed URL in **Safari**.
+3. Tap the **Share** button → **Add to Home Screen**. It launches full-screen
+   and works offline after the first load.
+
+Quick LAN preview (same Wi-Fi) for testing the UI only — note iOS will NOT enable
+offline/install over plain `http`:
+- `npm run preview -- --host`, then open `http://<your-PC-IP>:4173` in Safari.
+
+**Back up your notes.** iOS may clear a web app's local storage (IndexedDB) if the
+app is unused for an extended period or under storage pressure. Periodically use the
+**Export** buttons (QOM/JSON) to save copies.
+
 ## Deploy online (optional, later)
 
 The `dist/` folder is fully static — drag it onto any static host
